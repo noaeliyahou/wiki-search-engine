@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.DS_Store
+~$*
+
+# Index data lives in the GCS bucket, not in git
+*.bin
+*.pkl
+*.pickle
+
+# Credentials
+*credentials*.json
+*service-account*.json
+.env
