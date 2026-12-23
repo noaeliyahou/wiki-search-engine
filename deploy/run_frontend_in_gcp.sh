@@ -43,8 +43,8 @@ gcloud compute instances tail-serial-port-output $INSTANCE_NAME --zone $ZONE
 # Verify that the instance is running
 gcloud compute instances list --filter="name=$INSTANCE_NAME" --format="table(name,status,zone,EXTERNAL_IP)"
 
-# 4. Secure copy your app to the VM (run from the deploy/ directory)
-gcloud compute scp ../engine/search_frontend.py ../engine/inverted_index_gcp.py \
+# 4. Secure copy your app to the VM (assume search_frontend.py is available in the current directory)
+gcloud compute scp ./search_frontend.py \
   ${GOOGLE_ACCOUNT_NAME}@${INSTANCE_NAME}:/home/${GOOGLE_ACCOUNT_NAME} \
   --zone ${ZONE}
 
@@ -66,4 +66,12 @@ nohup ~/venv/bin/python ~/search_frontend.py > ~/frontend.log 2>&1 &
 # 8. Start querying
 curl "http://127.0.0.1:8080/search?query=hello"
 
-# To delete everything created here after the testing period, see cleanup_gcp.sh
+################################################################################
+# Clean up commands to undo the above set up and avoid unnecessary charges
+gcloud compute instances delete -q $INSTANCE_NAME
+# make sure there are no lingering instances
+gcloud compute instances list
+delete firewall rule
+gcloud compute firewall-rules delete -q default-allow-http-8080
+delete external addresses
+gcloud compute addresses delete -q $IP_NAME --region $REGION
