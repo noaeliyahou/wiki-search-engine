@@ -13,9 +13,8 @@ A search engine for English Wikipedia. Final project in Information Retrieval
 | `engine/inverted_index_gcp.py` | Reads and writes the inverted index, locally or in a GCS bucket |
 | `data/queries_train.json` | 30 training queries with their relevant article IDs (IDs are strings) |
 | `notebooks/run_frontend_in_colab.ipynb` | Runs and tests the engine in Colab |
-| `deploy/run_frontend_in_gcp.sh` | Deployment commands, to be run one at a time from `deploy/` |
+| `deploy/run_frontend_in_gcp.sh` | Deployment commands, to be run one at a time (the last ones delete the VM) |
 | `deploy/startup_script_gcp.sh` | Installs Python packages on the VM |
-| `deploy/cleanup_gcp.sh` | Deletes the VM, firewall rule and public IP |
 
 ## Endpoints
 
