@@ -1,0 +1,8 @@
+# Same versions as deploy/startup_script_gcp.sh
+Flask==2.0.2
+Werkzeug==2.3.8
+flask-restful==0.3.9
+nltk==3.6.3
+pandas
+google-cloud-storage
+numpy>=1.23.2,<3
