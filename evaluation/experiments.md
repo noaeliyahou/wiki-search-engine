@@ -83,3 +83,32 @@ search_anchor, which returned 534,080 results.
 search_anchor ranks "Anarchism" first for "football world cup". This is not a bug: 39,114 articles have all
 three words in their anchor text, so they get the same score and are ordered by id. The words appear 3, 5
 and 6 times for "Anarchism" and 53, 6180 and 5831 times for "FIFA World Cup".
+
+## GCP server
+
+search_v5 with the full index on an e2-highmem-2 machine (16 GB) in GCP. The 30 training queries were sent
+from Cloud Shell to the public address, so the time includes the network.
+
+| Run | Date | Quality | Seconds | Slowest query |
+|---|---|---|---|---|
+| server_v5_first | 24.12 | 0.553 | 0.816 | 1.124 |
+| server_v5_second | 24.12 | 0.553 | 0.804 | 1.142 |
+| server_v5_nodebug | 24.12 | 0.553 | 0.792 | 1.131 |
+
+The scores of all the queries are the same as in Colab. The third run is after debug mode was turned off in
+search_frontend.py.
+
+Queries with common words, in seconds, measured inside the server without debug mode:
+
+| Query | search | search_body | search_title | search_anchor |
+|---|---|---|---|---|
+| football world cup | 1.23 | 0.71 | 0.24 | 0.94 |
+| united states president | 1.26 | 0.76 | 0.12 | 0.70 |
+| new york city | 1.53 | 0.99 | 0.16 | 1.20 |
+
+search_title and search_anchor return all the results, so a query with common words has a large answer and
+the time depends on the connection. With debug mode "new york city" in search_anchor was 36.2 MB and took
+122 seconds from Cloud Shell and 8.3 from our computer. Without it the answer is 24.1 MB and took 5.1 seconds
+from our computer. It was not measured again from Cloud Shell.
+
+The engine starts by itself after the machine is stopped and started.
