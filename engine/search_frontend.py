@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify
+from search_engine import SearchEngine
 
 class MyFlaskApp(Flask):
     def run(self, host=None, port=None, debug=None, **options):
@@ -6,6 +7,8 @@ class MyFlaskApp(Flask):
 
 app = MyFlaskApp(__name__)
 app.config['JSONIFY_PRETTYPRINT_REGULAR'] = False
+
+engine = SearchEngine('index_data')
 
 @app.route("/search")
 def search():
@@ -55,6 +58,7 @@ def search_body():
     if len(query) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.search_body(query)
 
     # END SOLUTION
     return jsonify(res)
@@ -85,6 +89,7 @@ def search_title():
     if len(query) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.search_title(query)
 
     # END SOLUTION
     return jsonify(res)
@@ -115,6 +120,7 @@ def search_anchor():
     if len(query) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.search_anchor(query)
     
     # END SOLUTION
     return jsonify(res)
@@ -140,6 +146,7 @@ def get_pagerank():
     if len(wiki_ids) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.get_pagerank(wiki_ids)
 
     # END SOLUTION
     return jsonify(res)
@@ -167,6 +174,7 @@ def get_pageview():
     if len(wiki_ids) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.get_pageviews(wiki_ids)
 
     # END SOLUTION
     return jsonify(res)

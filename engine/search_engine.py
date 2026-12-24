@@ -1,0 +1,148 @@
+"""Retrieval methods behind the endpoints of search_frontend.py.
+
+All the data is read from a local directory with the same layout as the bucket:
+    small_index/     body, title and anchor indexes
+    doc_stats/       title, length and tf-idf norm of every article (parquet)
+    pr/              PageRank (csv.gz: id, score)
+    pageviews.pkl    {article id: page views in August 2021}
+"""
+import math
+import pickle
+import re
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+
+import nltk
+import numpy as np
+import pandas as pd
+from nltk.corpus import stopwords
+
+from inverted_index_gcp import InvertedIndex, MultiFileReader, TUPLE_SIZE
+
+# --- Staff tokenizer and stopwords from assignment 3 (GCP part), unchanged ---
+
+nltk.download('stopwords', quiet=True)
+english_stopwords = frozenset(stopwords.words('english'))
+corpus_stopwords = ["category", "references", "also", "external", "links",
+                    "may", "first", "see", "history", "people", "one", "two",
+                    "part", "thumb", "including", "second", "following",
+                    "many", "however", "would", "became"]
+
+all_stopwords = english_stopwords.union(corpus_stopwords)
+RE_WORD = re.compile(r"""[\#\@\w](['\-]?\w){2,24}""", re.UNICODE)
+
+def tokenize(text):
+    """ Lowercase, split into words and remove stopwords. """
+    tokens = [token.group() for token in RE_WORD.finditer(text.lower())]
+    return [token for token in tokens if token not in all_stopwords]
+
+
+# A posting is 6 bytes: 4 for the article id and 2 for tf
+POSTING = np.dtype([('id', '>u4'), ('tf', '>u2')])
+assert POSTING.itemsize == TUPLE_SIZE
+
+
+class SearchEngine:
+    """ Every article has a position, its place in the sorted array of ids.
+        Titles, norms, PageRank and page views are arrays in the same order. """
+
+    def __init__(self, data_dir, index_name='small_index'):
+        self.data_dir = Path(data_dir)
+        self.indexes = {name: InvertedIndex.read_index(self.data_dir / index_name, name)
+                        for name in ['body', 'title', 'anchor']}
+
+        docs = pd.read_parquet(self.data_dir / 'doc_stats',
+                               columns=['id', 'title', 'norm']).sort_values('id')
+        self.doc_ids = docs['id'].to_numpy()
+        self.titles = docs['title'].to_numpy()
+        # doc_stats was computed with log10, the course formula uses log2
+        self.norms = docs['norm'].to_numpy() * math.log2(10)
+        self.n_docs = len(docs)
+
+        pagerank = pd.concat(pd.read_csv(path, names=['id', 'score'])
+                             for path in self.data_dir.glob('pr/*.csv.gz'))
+        self.pagerank = self._align(pagerank['id'], pagerank['score'], float)
+
+        with open(self.data_dir / 'pageviews.pkl', 'rb') as f:
+            views = pickle.load(f)
+        self.pageviews = self._align(list(views.keys()), list(views.values()), int)
+
+    # --- Reading the data ---
+
+    def _positions(self, ids):
+        """ Position of every id, and a mask of the ids that are in the corpus. """
+        ids = np.asarray(ids, dtype=np.int64)
+        positions = np.searchsorted(self.doc_ids, ids)
+        positions[positions == self.n_docs] = 0
+        return positions, self.doc_ids[positions] == ids
+
+    def _align(self, ids, values, dtype):
+        """ Array of values in the order of doc_ids, 0 for a missing article. """
+        positions, known = self._positions(ids)
+        aligned = np.zeros(self.n_docs, dtype=dtype)
+        aligned[positions[known]] = np.asarray(values, dtype=dtype)[known]
+        return aligned
+
+    def _read_postings(self, index, word):
+        """ (positions, tf) of the articles that contain the word. Links can point
+            to pages that are not in the corpus, these are dropped. """
+        with closing(MultiFileReader(self.data_dir)) as reader:
+            data = reader.read(index.posting_locs[word], index.df[word] * TUPLE_SIZE)
+        postings = np.frombuffer(data, dtype=POSTING)
+        positions, known = self._positions(postings['id'])
+        return positions[known], postings['tf'][known].astype(np.float64)
+
+    def _top(self, scores, limit=None):
+        """ [(id, title), ...] of the articles with a positive score, best first.
+            Ties are ordered by id. """
+        found = np.flatnonzero(scores)
+        best = found[np.argsort(-scores[found], kind='stable')][:limit]
+        return [(str(self.doc_ids[p]), self.titles[p]) for p in best]
+
+    # --- Retrieval methods ---
+
+    def search_body(self, query, limit=100):
+        """ Cosine similarity of tf-idf vectors, idf = log2(N / df).
+            tf is the raw count: dividing it by the length of the article or by
+            its most frequent word cancels out in the cosine. """
+        index = self.indexes['body']
+        scores = np.zeros(self.n_docs)
+        query_norm = 0
+        for word, query_tf in Counter(tokenize(query)).items():
+            if word in index.df:
+                idf = math.log2(self.n_docs / index.df[word])
+                positions, tf = self._read_postings(index, word)
+                scores[positions] += (query_tf * idf) * (tf * idf)
+                query_norm += (query_tf * idf) ** 2
+        found = np.flatnonzero(scores)
+        scores[found] /= self.norms[found] * math.sqrt(query_norm)
+        return self._top(scores, limit)
+
+    def _count_query_words(self, index, query):
+        """ All articles by the number of distinct query words they contain. """
+        counts = np.zeros(self.n_docs)
+        for word in set(tokenize(query)):
+            if word in index.df:
+                positions, _ = self._read_postings(index, word)
+                counts[positions] += 1
+        return self._top(counts)
+
+    def search_title(self, query):
+        return self._count_query_words(self.indexes['title'], query)
+
+    def search_anchor(self, query):
+        return self._count_query_words(self.indexes['anchor'], query)
+
+    # --- Article values ---
+
+    def _lookup(self, values, ids):
+        """ Value of every id in the given order, 0 for an unknown article. """
+        positions, known = self._positions([int(i) for i in ids])
+        return np.where(known, values[positions], 0).tolist()
+
+    def get_pagerank(self, ids):
+        return self._lookup(self.pagerank, ids)
+
+    def get_pageviews(self, ids):
+        return self._lookup(self.pageviews, ids)
