@@ -4,5 +4,6 @@ Werkzeug==2.3.8
 flask-restful==0.3.9
 nltk==3.6.3
 pandas
+pyarrow
 google-cloud-storage
 numpy>=1.23.2,<3
