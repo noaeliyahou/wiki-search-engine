@@ -45,3 +45,24 @@ weights are chosen on 4 folds and tested on the fifth, the table shows the avera
 The best title and page views weights of the first run were at the edge of the range, so the second run
 used a wider one. search_v5 is the best combination on all 30 queries: better in 25 queries and worse in 4
 than search_v4_views01. Without the anchor text the best quality is 0.550.
+
+## Full index
+
+All the words, entire corpus, measured in Colab with `notebooks/run_full_index_colab.ipynb`.
+
+| Version | Date | Quality | AP@10 | P@5 | F1@30 | Seconds | Slowest query |
+|---|---|---|---|---|---|---|---|
+| search_v5 | 24.12 | 0.553 | 0.882 | 0.840 | 0.420 | 0.571 | 1.113 |
+| search_body | 24.12 | 0.160 | 0.378 | 0.260 | 0.146 | 0.269 | 0.554 |
+| search_title | 24.12 | 0.176 | 0.644 | 0.420 | 0.124 | 0.060 | 0.113 |
+| search_anchor | 24.12 | 0.080 | 0.435 | 0.247 | 0.049 | 0.232 | 0.711 |
+
+The scores of all the queries are the same as in the small index. The server uses 3.1 GB of memory, 4.4 GB
+while loading.
+
+Queries with common words are slower: "football world cup" took 1.32 seconds in search and 4.04 in
+search_anchor, which returned 534,080 results.
+
+search_anchor ranks "Anarchism" first for "football world cup". This is not a bug: 39,114 articles have all
+three words in their anchor text, so they get the same score and are ordered by id. The words appear 3, 5
+and 6 times for "Anarchism" and 53, 6180 and 5831 times for "FIFA World Cup".
