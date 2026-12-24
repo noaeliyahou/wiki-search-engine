@@ -46,7 +46,7 @@ assert POSTING.itemsize == TUPLE_SIZE
 # each one is used alone (0.160, 0.176, 0.080)
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.4, 0.2
 # First guess, not tuned yet
-PAGERANK_WEIGHT = 0.2
+PAGERANK_WEIGHT, PAGEVIEWS_WEIGHT = 0.2, 0.2
 
 # BM25 parameters, the default values from assignment 4
 BM25_K1, BM25_B = 1.5, 0.75
@@ -75,13 +75,13 @@ class SearchEngine:
         pagerank = pd.concat(pd.read_csv(path, names=['id', 'score'])
                              for path in self.data_dir.glob('pr/*.csv.gz'))
         self.pagerank = self._align(pagerank['id'], pagerank['score'], float)
-        # between 0 and 1, log because a few articles have a very high PageRank
-        log_pagerank = np.log2(1 + self.pagerank)
-        self.pagerank_score = log_pagerank / log_pagerank.max()
 
         with open(self.data_dir / 'pageviews.pkl', 'rb') as f:
             views = pickle.load(f)
         self.pageviews = self._align(list(views.keys()), list(views.values()), int)
+
+        self.pagerank_score = self._log_scale(self.pagerank)
+        self.pageviews_score = self._log_scale(self.pageviews)
 
     # --- Reading the data ---
 
@@ -98,6 +98,13 @@ class SearchEngine:
         aligned = np.zeros(self.n_docs, dtype=dtype)
         aligned[positions[known]] = np.asarray(values, dtype=dtype)[known]
         return aligned
+
+    @staticmethod
+    def _log_scale(values):
+        """ Values between 0 and 1. Log because a few articles have a very high
+            PageRank or number of page views. """
+        logs = np.log2(1 + values)
+        return logs / logs.max()
 
     def _read_postings(self, index, word):
         """ (positions, tf) of the articles that contain the word. Links can point
@@ -159,9 +166,9 @@ class SearchEngine:
     # --- Retrieval methods ---
 
     def search(self, query, limit=100):
-        """ Weighted sum of four scores, each between 0 and 1: BM25 of the body
+        """ Weighted sum of five scores, each between 0 and 1: BM25 of the body
             relative to the best article, the share of the query words that
-            appear in the title and in the anchor text, and PageRank. """
+            appear in the title and in the anchor text, PageRank and page views. """
         n_words = len(set(tokenize(query)))
         if n_words == 0:
             return []
@@ -170,9 +177,11 @@ class SearchEngine:
         title = self._count_query_words(self.indexes['title'], query) / n_words
         anchor = self._count_query_words(self.indexes['anchor'], query) / n_words
         scores = BODY_WEIGHT * body + TITLE_WEIGHT * title + ANCHOR_WEIGHT * anchor
-        # PageRank does not depend on the query, add it only to articles that match
+        # PageRank and page views do not depend on the query, add them only to
+        # articles that match
         found = np.flatnonzero(scores)
-        scores[found] += PAGERANK_WEIGHT * self.pagerank_score[found]
+        scores[found] += (PAGERANK_WEIGHT * self.pagerank_score[found]
+                          + PAGEVIEWS_WEIGHT * self.pageviews_score[found])
         return self._top(scores, limit)
 
     def search_body(self, query, limit=100):
