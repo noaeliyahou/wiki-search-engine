@@ -1,7 +1,8 @@
 """Retrieval methods behind the endpoints of search_frontend.py.
 
 All the data is read from a local directory with the same layout as the bucket:
-    small_index/     body, title and anchor indexes
+    full_index/      body, title and anchor indexes
+    postings_gcp/    postings of the body index, from assignment 3
     doc_stats/       title, length and tf-idf norm of every article (parquet)
     pr/              PageRank (csv.gz: id, score)
     pageviews.pkl    {article id: page views in August 2021}
@@ -42,6 +43,9 @@ def tokenize(text):
 POSTING = np.dtype([('id', '>u4'), ('tf', '>u2')])
 assert POSTING.itemsize == TUPLE_SIZE
 
+# Directory of the indexes. The notebooks of the small index change it to small_index
+INDEX_NAME = 'full_index'
+
 # Weight of each part in search(), the best combination on the training queries in
 # notebooks/tune_weights_colab.ipynb
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.1, 0.05
@@ -55,9 +59,9 @@ class SearchEngine:
     """ Every article has a position, its place in the sorted array of ids.
         Titles, norms, PageRank and page views are arrays in the same order. """
 
-    def __init__(self, data_dir, index_name='small_index'):
+    def __init__(self, data_dir):
         self.data_dir = Path(data_dir)
-        self.indexes = {name: InvertedIndex.read_index(self.data_dir / index_name, name)
+        self.indexes = {name: InvertedIndex.read_index(self.data_dir / INDEX_NAME, name)
                         for name in ['body', 'title', 'anchor']}
 
         docs = pd.read_parquet(self.data_dir / 'doc_stats',
