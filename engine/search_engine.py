@@ -42,6 +42,10 @@ def tokenize(text):
 POSTING = np.dtype([('id', '>u4'), ('tf', '>u2')])
 assert POSTING.itemsize == TUPLE_SIZE
 
+# Weight of each part in search(), about the ratio of their quality scores when
+# each one is used alone (0.160, 0.176, 0.080)
+BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.4, 0.2
+
 
 class SearchEngine:
     """ Every article has a position, its place in the sorted array of ids.
@@ -100,9 +104,9 @@ class SearchEngine:
         best = found[np.argsort(-scores[found], kind='stable')][:limit]
         return [(str(self.doc_ids[p]), self.titles[p]) for p in best]
 
-    # --- Retrieval methods ---
+    # --- Scoring ---
 
-    def search_body(self, query, limit=100):
+    def _body_scores(self, query):
         """ Cosine similarity of tf-idf vectors, idf = log2(N / df).
             tf is the raw count: dividing it by the length of the article or by
             its most frequent word cancels out in the cosine. """
@@ -117,22 +121,41 @@ class SearchEngine:
                 query_norm += (query_tf * idf) ** 2
         found = np.flatnonzero(scores)
         scores[found] /= self.norms[found] * math.sqrt(query_norm)
-        return self._top(scores, limit)
+        return scores
 
     def _count_query_words(self, index, query):
-        """ All articles by the number of distinct query words they contain. """
+        """ Number of distinct query words that every article contains. """
         counts = np.zeros(self.n_docs)
         for word in set(tokenize(query)):
             if word in index.df:
                 positions, _ = self._read_postings(index, word)
                 counts[positions] += 1
-        return self._top(counts)
+        return counts
+
+    # --- Retrieval methods ---
+
+    def search(self, query, limit=100):
+        """ Weighted sum of three scores, each between 0 and 1: body similarity
+            relative to the best article, and the share of the query words that
+            appear in the title and in the anchor text. """
+        n_words = len(set(tokenize(query)))
+        if n_words == 0:
+            return []
+        body = self._body_scores(query)
+        body /= max(body.max(), 1e-9)
+        title = self._count_query_words(self.indexes['title'], query) / n_words
+        anchor = self._count_query_words(self.indexes['anchor'], query) / n_words
+        scores = BODY_WEIGHT * body + TITLE_WEIGHT * title + ANCHOR_WEIGHT * anchor
+        return self._top(scores, limit)
+
+    def search_body(self, query, limit=100):
+        return self._top(self._body_scores(query), limit)
 
     def search_title(self, query):
-        return self._count_query_words(self.indexes['title'], query)
+        return self._top(self._count_query_words(self.indexes['title'], query))
 
     def search_anchor(self, query):
-        return self._count_query_words(self.indexes['anchor'], query)
+        return self._top(self._count_query_words(self.indexes['anchor'], query))
 
     # --- Article values ---
 

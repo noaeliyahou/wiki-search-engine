@@ -33,6 +33,7 @@ def search():
     if len(query) == 0:
       return jsonify(res)
     # BEGIN SOLUTION
+    res = engine.search(query)
 
     # END SOLUTION
     return jsonify(res)
