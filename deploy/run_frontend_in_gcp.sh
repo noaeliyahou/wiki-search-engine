@@ -28,8 +28,8 @@ gcloud compute firewall-rules create default-allow-http-8080 \
   --source-ranges 0.0.0.0/0 \
   --target-tags http-server
 
-# 3. Create the instance. The engine uses 3.1 GB of memory (4.4 GB while loading) and debug mode
-# runs it twice, so the machine has 16 GB. The index takes 7.4 GB of the disk.
+# 3. Create the instance. The engine uses 3.1 GB of memory (4.4 GB while loading), the rest of the
+# 16 GB lets the system keep index files in memory. The index takes 7.4 GB of the disk.
 gcloud compute instances create $INSTANCE_NAME \
   --zone=$ZONE \
   --machine-type=e2-highmem-2 \
