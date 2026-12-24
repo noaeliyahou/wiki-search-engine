@@ -45,8 +45,8 @@ assert POSTING.itemsize == TUPLE_SIZE
 # Weight of each part in search(), about the ratio of their quality scores when
 # each one is used alone (0.160, 0.176, 0.080)
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.4, 0.2
-# First guess, not tuned yet
-PAGERANK_WEIGHT, PAGEVIEWS_WEIGHT = 0.2, 0.2
+# First guess, not tuned yet. Page views are from one month, so their weight is lower
+PAGERANK_WEIGHT, PAGEVIEWS_WEIGHT = 0.2, 0.1
 
 # BM25 parameters, the default values from assignment 4
 BM25_K1, BM25_B = 1.5, 0.75
