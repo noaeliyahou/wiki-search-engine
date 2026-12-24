@@ -1,0 +1,320 @@
+{
+  "name": "search_v3",
+  "endpoint": "search",
+  "average": {
+    "quality": 0.426,
+    "ap@10": 0.835,
+    "p@5": 0.693,
+    "f1@30": 0.314,
+    "seconds": 0.603
+  },
+  "folds": [
+    {
+      "quality": 0.454,
+      "ap@10": 0.779,
+      "p@5": 0.7,
+      "f1@30": 0.339,
+      "seconds": 0.551
+    },
+    {
+      "quality": 0.43,
+      "ap@10": 0.783,
+      "p@5": 0.667,
+      "f1@30": 0.32,
+      "seconds": 0.605
+    },
+    {
+      "quality": 0.471,
+      "ap@10": 0.82,
+      "p@5": 0.7,
+      "f1@30": 0.36,
+      "seconds": 0.681
+    },
+    {
+      "quality": 0.336,
+      "ap@10": 0.904,
+      "p@5": 0.567,
+      "f1@30": 0.25,
+      "seconds": 0.602
+    },
+    {
+      "quality": 0.439,
+      "ap@10": 0.889,
+      "p@5": 0.833,
+      "f1@30": 0.303,
+      "seconds": 0.575
+    }
+  ],
+  "queries": [
+    {
+      "query": "Mount Everest climbing expeditions",
+      "quality": 0.642,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.473,
+      "seconds": 0.666,
+      "error": null
+    },
+    {
+      "query": "Great Fire of London 1666",
+      "quality": 0.606,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.435,
+      "seconds": 0.911,
+      "error": null
+    },
+    {
+      "query": "Nanotechnology materials science",
+      "quality": 0.294,
+      "ap@10": 0.533,
+      "p@5": 0.6,
+      "f1@30": 0.195,
+      "seconds": 0.525,
+      "error": null
+    },
+    {
+      "query": "Fossil fuels climate change",
+      "quality": 0.478,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.314,
+      "seconds": 0.483,
+      "error": null
+    },
+    {
+      "query": "DNA double helix discovery",
+      "quality": 0.475,
+      "ap@10": 0.86,
+      "p@5": 0.8,
+      "f1@30": 0.338,
+      "seconds": 0.547,
+      "error": null
+    },
+    {
+      "query": "Printing press invention Gutenberg",
+      "quality": 0.609,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.438,
+      "seconds": 0.51,
+      "error": null
+    },
+    {
+      "query": "Ancient Egypt pyramids pharaohs",
+      "quality": 0.409,
+      "ap@10": 0.877,
+      "p@5": 0.8,
+      "f1@30": 0.275,
+      "seconds": 0.425,
+      "error": null
+    },
+    {
+      "query": "Gothic literature Mary Shelley",
+      "quality": 0.294,
+      "ap@10": 0.917,
+      "p@5": 0.6,
+      "f1@30": 0.195,
+      "seconds": 0.548,
+      "error": null
+    },
+    {
+      "query": "Robotics automation industry",
+      "quality": 0.566,
+      "ap@10": 0.797,
+      "p@5": 0.8,
+      "f1@30": 0.438,
+      "seconds": 0.682,
+      "error": null
+    },
+    {
+      "query": "Television invention broadcast media",
+      "quality": 0.29,
+      "ap@10": 0.673,
+      "p@5": 0.4,
+      "f1@30": 0.228,
+      "seconds": 0.999,
+      "error": null
+    },
+    {
+      "query": "Wright brothers first flight",
+      "quality": 0.745,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.594,
+      "seconds": 0.687,
+      "error": null
+    },
+    {
+      "query": "Steam locomotive transportation history",
+      "quality": 0.083,
+      "ap@10": 1.0,
+      "p@5": 0.2,
+      "f1@30": 0.052,
+      "seconds": 0.505,
+      "error": null
+    },
+    {
+      "query": "Currency history gold standard",
+      "quality": 0.466,
+      "ap@10": 0.877,
+      "p@5": 0.8,
+      "f1@30": 0.329,
+      "seconds": 0.684,
+      "error": null
+    },
+    {
+      "query": "Renaissance art Leonardo da Vinci",
+      "quality": 0.32,
+      "ap@10": 0.642,
+      "p@5": 0.4,
+      "f1@30": 0.266,
+      "seconds": 0.687,
+      "error": null
+    },
+    {
+      "query": "Shakespeare plays Elizabethan theatre",
+      "quality": 0.38,
+      "ap@10": 0.721,
+      "p@5": 0.6,
+      "f1@30": 0.278,
+      "seconds": 0.629,
+      "error": null
+    },
+    {
+      "query": "Solar eclipse astronomy observation",
+      "quality": 0.366,
+      "ap@10": 1.0,
+      "p@5": 0.8,
+      "f1@30": 0.237,
+      "seconds": 0.365,
+      "error": null
+    },
+    {
+      "query": "Renaissance architecture Florence Italy",
+      "quality": 0.619,
+      "ap@10": 0.963,
+      "p@5": 1.0,
+      "f1@30": 0.448,
+      "seconds": 0.58,
+      "error": null
+    },
+    {
+      "query": "Impressionism Monet Renoir",
+      "quality": 0.512,
+      "ap@10": 0.874,
+      "p@5": 0.8,
+      "f1@30": 0.376,
+      "seconds": 0.273,
+      "error": null
+    },
+    {
+      "query": "Samurai code Bushido Japan",
+      "quality": 0.322,
+      "ap@10": 0.833,
+      "p@5": 0.4,
+      "f1@30": 0.27,
+      "seconds": 0.725,
+      "error": null
+    },
+    {
+      "query": "Fossil record paleontology evidence",
+      "quality": 0.502,
+      "ap@10": 0.729,
+      "p@5": 0.8,
+      "f1@30": 0.366,
+      "seconds": 0.587,
+      "error": null
+    },
+    {
+      "query": "Silk Road trade cultural exchange",
+      "quality": 0.413,
+      "ap@10": 0.933,
+      "p@5": 1.0,
+      "f1@30": 0.26,
+      "seconds": 0.784,
+      "error": null
+    },
+    {
+      "query": "Industrial Revolution steam engines",
+      "quality": 0.515,
+      "ap@10": 1.0,
+      "p@5": 1.0,
+      "f1@30": 0.347,
+      "seconds": 0.53,
+      "error": null
+    },
+    {
+      "query": "Green Revolution agriculture yield",
+      "quality": 0.65,
+      "ap@10": 0.989,
+      "p@5": 1.0,
+      "f1@30": 0.481,
+      "seconds": 0.65,
+      "error": null
+    },
+    {
+      "query": "Quantum computing future technology",
+      "quality": 0.247,
+      "ap@10": 0.443,
+      "p@5": 0.4,
+      "f1@30": 0.179,
+      "seconds": 0.624,
+      "error": null
+    },
+    {
+      "query": "Viking exploration North America",
+      "quality": 0.255,
+      "ap@10": 1.0,
+      "p@5": 0.4,
+      "f1@30": 0.187,
+      "seconds": 0.92,
+      "error": null
+    },
+    {
+      "query": "Roman aqueducts engineering innovation",
+      "quality": 0.312,
+      "ap@10": 0.619,
+      "p@5": 0.4,
+      "f1@30": 0.256,
+      "seconds": 0.621,
+      "error": null
+    },
+    {
+      "query": "Coffee history Ethiopia trade",
+      "quality": 0.361,
+      "ap@10": 0.593,
+      "p@5": 0.4,
+      "f1@30": 0.329,
+      "seconds": 0.45,
+      "error": null
+    },
+    {
+      "query": "Stonehenge prehistoric monument",
+      "quality": 0.443,
+      "ap@10": 0.726,
+      "p@5": 0.6,
+      "f1@30": 0.351,
+      "seconds": 0.34,
+      "error": null
+    },
+    {
+      "query": "Photography invention Daguerre",
+      "quality": 0.429,
+      "ap@10": 0.917,
+      "p@5": 0.6,
+      "f1@30": 0.334,
+      "seconds": 0.337,
+      "error": null
+    },
+    {
+      "query": "Ballet origins France Russia",
+      "quality": 0.178,
+      "ap@10": 0.54,
+      "p@5": 0.2,
+      "f1@30": 0.16,
+      "seconds": 0.817,
+      "error": null
+    }
+  ]
+}
