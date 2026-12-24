@@ -45,6 +45,8 @@ assert POSTING.itemsize == TUPLE_SIZE
 # Weight of each part in search(), about the ratio of their quality scores when
 # each one is used alone (0.160, 0.176, 0.080)
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.4, 0.2
+# First guess, not tuned yet
+PAGERANK_WEIGHT = 0.2
 
 # BM25 parameters, the default values from assignment 4
 BM25_K1, BM25_B = 1.5, 0.75
@@ -73,6 +75,9 @@ class SearchEngine:
         pagerank = pd.concat(pd.read_csv(path, names=['id', 'score'])
                              for path in self.data_dir.glob('pr/*.csv.gz'))
         self.pagerank = self._align(pagerank['id'], pagerank['score'], float)
+        # between 0 and 1, log because a few articles have a very high PageRank
+        log_pagerank = np.log2(1 + self.pagerank)
+        self.pagerank_score = log_pagerank / log_pagerank.max()
 
         with open(self.data_dir / 'pageviews.pkl', 'rb') as f:
             views = pickle.load(f)
@@ -154,9 +159,9 @@ class SearchEngine:
     # --- Retrieval methods ---
 
     def search(self, query, limit=100):
-        """ Weighted sum of three scores, each between 0 and 1: BM25 of the body
-            relative to the best article, and the share of the query words that
-            appear in the title and in the anchor text. """
+        """ Weighted sum of four scores, each between 0 and 1: BM25 of the body
+            relative to the best article, the share of the query words that
+            appear in the title and in the anchor text, and PageRank. """
         n_words = len(set(tokenize(query)))
         if n_words == 0:
             return []
@@ -165,6 +170,9 @@ class SearchEngine:
         title = self._count_query_words(self.indexes['title'], query) / n_words
         anchor = self._count_query_words(self.indexes['anchor'], query) / n_words
         scores = BODY_WEIGHT * body + TITLE_WEIGHT * title + ANCHOR_WEIGHT * anchor
+        # PageRank does not depend on the query, add it only to articles that match
+        found = np.flatnonzero(scores)
+        scores[found] += PAGERANK_WEIGHT * self.pagerank_score[found]
         return self._top(scores, limit)
 
     def search_body(self, query, limit=100):
