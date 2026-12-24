@@ -46,6 +46,9 @@ assert POSTING.itemsize == TUPLE_SIZE
 # each one is used alone (0.160, 0.176, 0.080)
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.4, 0.2
 
+# BM25 parameters, the default values from assignment 4
+BM25_K1, BM25_B = 1.5, 0.75
+
 
 class SearchEngine:
     """ Every article has a position, its place in the sorted array of ids.
@@ -57,12 +60,15 @@ class SearchEngine:
                         for name in ['body', 'title', 'anchor']}
 
         docs = pd.read_parquet(self.data_dir / 'doc_stats',
-                               columns=['id', 'title', 'norm']).sort_values('id')
+                               columns=['id', 'title', 'doc_len', 'norm']).sort_values('id')
         self.doc_ids = docs['id'].to_numpy()
         self.titles = docs['title'].to_numpy()
         # doc_stats was computed with log10, the course formula uses log2
         self.norms = docs['norm'].to_numpy() * math.log2(10)
         self.n_docs = len(docs)
+        # the part of the BM25 denominator that depends only on the article
+        relative_len = docs['doc_len'].to_numpy() / docs['doc_len'].mean()
+        self.bm25_len = BM25_K1 * (1 - BM25_B + BM25_B * relative_len)
 
         pagerank = pd.concat(pd.read_csv(path, names=['id', 'score'])
                              for path in self.data_dir.glob('pr/*.csv.gz'))
@@ -123,6 +129,19 @@ class SearchEngine:
         scores[found] /= self.norms[found] * math.sqrt(query_norm)
         return scores
 
+    def _bm25_scores(self, query):
+        """ BM25 of the body, idf = ln((N - df + 0.5) / (df + 0.5) + 1). """
+        index = self.indexes['body']
+        scores = np.zeros(self.n_docs)
+        for word, query_tf in Counter(tokenize(query)).items():
+            if word in index.df:
+                df = index.df[word]
+                idf = math.log((self.n_docs - df + 0.5) / (df + 0.5) + 1)
+                positions, tf = self._read_postings(index, word)
+                scores[positions] += (query_tf * idf * tf * (BM25_K1 + 1)
+                                      / (tf + self.bm25_len[positions]))
+        return scores
+
     def _count_query_words(self, index, query):
         """ Number of distinct query words that every article contains. """
         counts = np.zeros(self.n_docs)
@@ -135,13 +154,13 @@ class SearchEngine:
     # --- Retrieval methods ---
 
     def search(self, query, limit=100):
-        """ Weighted sum of three scores, each between 0 and 1: body similarity
+        """ Weighted sum of three scores, each between 0 and 1: BM25 of the body
             relative to the best article, and the share of the query words that
             appear in the title and in the anchor text. """
         n_words = len(set(tokenize(query)))
         if n_words == 0:
             return []
-        body = self._body_scores(query)
+        body = self._bm25_scores(query)
         body /= max(body.max(), 1e-9)
         title = self._count_query_words(self.indexes['title'], query) / n_words
         anchor = self._count_query_words(self.indexes['anchor'], query) / n_words
