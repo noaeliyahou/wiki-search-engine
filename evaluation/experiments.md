@@ -46,6 +46,23 @@ The best title and page views weights of the first run were at the edge of the r
 used a wider one. search_v5 is the best combination on all 30 queries: better in 25 queries and worse in 4
 than search_v4_views01. Without the anchor text the best quality is 0.550.
 
+### Anchor text score (search_v6, not used)
+
+Done in `notebooks/anchor_score_colab.ipynb`. In search_v5 the anchor score counts distinct query words.
+Two scores that also use the number of times each word appears were compared with it. The anchor and page
+views weights were tuned for every score (144 combinations), the other weights stayed as in search_v5.
+
+| Anchor score | Best anchor weight | Best page views weight | Quality | Quality on the test folds |
+|---|---|---|---|---|
+| count (search_v5) | 0.05 | 0.4 | 0.553 | 0.553 |
+| log, idf * log2(1 + tf) | 0 | 0.4 | 0.548 | 0.539 |
+| bm25, without the length part | 0 | 0.4 | 0.548 | 0.536 |
+
+With both new scores the best anchor weight is 0, so they do not help and search stays as in search_v5.
+The differences are small. The title and PageRank weights were tuned together with count, which gives it
+a small advantage. With an anchor weight of 0.2 or more the new scores are better than count in most cases,
+but the quality is lower than with 0.05.
+
 ## Full index
 
 All the words, entire corpus, measured in Colab with `notebooks/run_full_index_colab.ipynb`.

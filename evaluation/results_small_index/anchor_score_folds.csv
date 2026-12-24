@@ -1,0 +1,6 @@
+fold,count_weights,count_test,log_weights,log_test,bm25_weights,bm25_test,search_v5
+1,"(np.float64(0.05), np.float64(0.4))",0.534,"(np.float64(0.0), np.float64(0.5))",0.508,"(np.float64(0.0), np.float64(0.5))",0.508,0.534
+2,"(np.float64(0.05), np.float64(0.4))",0.574,"(np.float64(0.0), np.float64(0.4))",0.556,"(np.float64(0.0), np.float64(0.4))",0.556,0.574
+3,"(np.float64(0.05), np.float64(0.4))",0.573,"(np.float64(0.05), np.float64(0.4))",0.564,"(np.float64(0.05), np.float64(0.4))",0.57,0.573
+4,"(np.float64(0.05), np.float64(0.4))",0.54,"(np.float64(0.0), np.float64(0.4))",0.518,"(np.float64(0.0), np.float64(0.4))",0.518,0.54
+5,"(np.float64(0.05), np.float64(0.4))",0.543,"(np.float64(0.0), np.float64(0.4))",0.547,"(np.float64(0.05), np.float64(0.5))",0.529,0.543
