@@ -19,7 +19,7 @@ TIMEOUT = 35  # seconds per query, the limit in the project requirements
 METRICS = ['quality', 'ap@10', 'p@5', 'f1@30', 'seconds']
 
 
-# --- Metrics, copied unchanged from notebooks/run_frontend_in_colab.ipynb ---
+# --- Metrics ---
 
 def average_precision(true_list, predicted_list, k=40):
     true_set = frozenset(true_list)
