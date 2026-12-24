@@ -1,0 +1,18 @@
+# Experiments
+
+Averages over the 30 training queries. Quality is the harmonic mean of P@5 and F1@30.
+Scores per query and per fold are in the results folder.
+
+## Small index
+
+105 query words, entire corpus, measured in Colab.
+
+| Version | Date | Change | Quality | AP@10 | P@5 | F1@30 | Seconds |
+|---|---|---|---|---|---|---|---|
+| search_body | 24.12 | tf-idf with cosine similarity | 0.160 | 0.378 | 0.260 | 0.146 | 0.315 |
+| search_title | 24.12 | distinct query words in the title | 0.176 | 0.644 | 0.420 | 0.124 | 0.086 |
+| search_anchor | 24.12 | distinct query words in the anchor text | 0.080 | 0.435 | 0.247 | 0.049 | 0.295 |
+| search_v1 | | 0.4 body + 0.4 title + 0.2 anchor | | | | | |
+
+Queries with quality 0: body 11, title 3, anchor 14. Only "Ballet origins France
+Russia" got 0 in all three.
