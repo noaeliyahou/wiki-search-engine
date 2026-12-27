@@ -80,7 +80,7 @@ while loading.
 Queries with common words are slower: "football world cup" took 1.32 seconds in search and 4.04 in
 search_anchor, which returned 534,080 results.
 
-search_anchor ranks "Anarchism" first for "football world cup". This is not a bug: 39,114 articles have all
+search_anchor ranks "Anarchism" first for "football world cup". The reason is that 39,114 articles have all
 three words in their anchor text, so they get the same score and are ordered by id. The words appear 3, 5
 and 6 times for "Anarchism" and 53, 6180 and 5831 times for "FIFA World Cup".
 
