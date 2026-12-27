@@ -21,8 +21,7 @@ from nltk.corpus import stopwords
 
 from inverted_index_gcp import InvertedIndex, MultiFileReader, TUPLE_SIZE
 
-# --- Staff tokenizer and stopwords from assignment 3 (GCP part), unchanged ---
-
+# Staff tokenizer and stopwords from assignment 3
 nltk.download('stopwords', quiet=True)
 english_stopwords = frozenset(stopwords.words('english'))
 corpus_stopwords = ["category", "references", "also", "external", "links",
@@ -43,11 +42,10 @@ def tokenize(text):
 POSTING = np.dtype([('id', '>u4'), ('tf', '>u2')])
 assert POSTING.itemsize == TUPLE_SIZE
 
-# Directory of the indexes. The notebooks of the small index change it to small_index
+# Index directory (small_index in the small index notebooks)
 INDEX_NAME = 'full_index'
 
-# Weight of each part in search(), the best combination on the training queries in
-# notebooks/tune_weights_colab.ipynb
+# Weights of search(), chosen in tune_weights_colab.ipynb
 BODY_WEIGHT, TITLE_WEIGHT, ANCHOR_WEIGHT = 0.4, 0.1, 0.05
 PAGERANK_WEIGHT, PAGEVIEWS_WEIGHT = 0.05, 0.4
 
@@ -86,7 +84,7 @@ class SearchEngine:
         self.pagerank_score = self._log_scale(self.pagerank)
         self.pageviews_score = self._log_scale(self.pageviews)
 
-    # --- Reading the data ---
+    # Reading the data
 
     def _positions(self, ids):
         """ Position of every id, and a mask of the ids that are in the corpus. """
@@ -125,12 +123,10 @@ class SearchEngine:
         best = found[np.argsort(-scores[found], kind='stable')][:limit]
         return [(str(self.doc_ids[p]), self.titles[p]) for p in best]
 
-    # --- Scoring ---
+    # Scoring
 
     def _body_scores(self, query):
-        """ Cosine similarity of tf-idf vectors, idf = log2(N / df).
-            tf is the raw count: dividing it by the length of the article or by
-            its most frequent word cancels out in the cosine. """
+        """ Cosine similarity of tf-idf vectors, idf = log2(N / df). """
         index = self.indexes['body']
         scores = np.zeros(self.n_docs)
         query_norm = 0
@@ -166,7 +162,7 @@ class SearchEngine:
                 counts[positions] += 1
         return counts
 
-    # --- Retrieval methods ---
+    # Retrieval methods
 
     def search(self, query, limit=100):
         """ Weighted sum of five scores, each between 0 and 1: BM25 of the body
@@ -196,7 +192,7 @@ class SearchEngine:
     def search_anchor(self, query):
         return self._top(self._count_query_words(self.indexes['anchor'], query))
 
-    # --- Article values ---
+    # Article values
 
     def _lookup(self, values, ids):
         """ Value of every id in the given order, 0 for an unknown article. """
