@@ -1,7 +1,7 @@
 """Measure a running search engine on the training queries.
 
-Example:
-    python evaluation/evaluate.py --name bm25 --url http://127.0.0.1:8080
+Usage:
+    python evaluation/evaluate.py --name search_v5 --url http://127.0.0.1:8080
 """
 import argparse
 import json
@@ -19,7 +19,7 @@ TIMEOUT = 35  # seconds per query, the limit in the project requirements
 METRICS = ['quality', 'ap@10', 'p@5', 'f1@30', 'seconds']
 
 
-# --- Metrics ---
+# Metrics
 
 def average_precision(true_list, predicted_list, k=40):
     true_set = frozenset(true_list)
@@ -59,11 +59,10 @@ def results_quality(true_list, predicted_list):
     return round(2.0 / (1.0/p5 + 1.0/f1_30), 3)
 
 
-# --- Running the engine ---
+# Running the engine
 
 def evaluate_query(url, query, true_ids):
-    """ Send one query and score its results. A failed query scores 0 and its
-        error is kept, so that it is not mistaken for a bad ranking. """
+    """ Send one query and score its results. A failed query gets 0 and its error is saved. """
     predicted_ids, error = [], None
     start = time()
     try:
