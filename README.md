@@ -3,6 +3,8 @@
 A search engine for all of English Wikipedia (6,348,910 articles). Final project in Information
 Retrieval (372-1-4406), Ben-Gurion University, winter 2026-2027.
 
+By Coral Goldman and Noa Eliyahou.
+
 ## How it works
 
 `engine/search_frontend.py` receives the query and `engine/search_engine.py` computes the results.
@@ -20,8 +22,10 @@ posting lists stay on the disk, and only those of the query words are read. Resu
 | Share of the query words that appear in the anchor text | 0.05 |
 | PageRank (log) | 0.05 |
 
-The weights are the best combination on the 30 training queries, and were checked with 5-fold
-cross-validation.
+PageRank and page views are added only to articles that match the query.
+
+The weights are the best combination on the 30 training queries. In 5-fold cross-validation the average
+quality was 0.544, compared to 0.438 with the previous weights.
 
 ## Results
 
